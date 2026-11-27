@@ -3,6 +3,8 @@
   doctor                                 check tools, fonts, music library
   analyze    <project> [--dlog auto|on|off]
   transcribe <project> [--model large-v3] [--lang ar]
+  gemini shots <project> [--skip c2,c5] [--model M]   optional: Gemini rates moments + flags rule problems
+  gemini ref   <file|url> [--name N] [--model M]       optional: Gemini breaks down a reference reel's style
   plan       <project> --style NAME [--mode auto|talking|travel] [--duration S] [--title T] [--location L] [--music FILE]
   approve    <project>                   mark plan.json approved (only after the user said yes)
   render     <project> [--draft]         needs an approved plan
@@ -29,6 +31,9 @@ def main(argv=None) -> int:
     sub.add_parser("styles")
     p = sub.add_parser("analyze"); p.add_argument("project"); p.add_argument("--dlog", default="auto", choices=["auto", "on", "off"])
     p = sub.add_parser("transcribe"); p.add_argument("project"); p.add_argument("--model", default="large-v3"); p.add_argument("--lang", default=None)
+    g = sub.add_parser("gemini"); gs = g.add_subparsers(dest="gcmd", required=True)
+    p = gs.add_parser("shots"); p.add_argument("project"); p.add_argument("--skip", default=""); p.add_argument("--model")
+    p = gs.add_parser("ref"); p.add_argument("source"); p.add_argument("--name"); p.add_argument("--model")
     p = sub.add_parser("plan"); p.add_argument("project"); p.add_argument("--style", required=True)
     p.add_argument("--mode", default="auto", choices=["auto", "talking", "travel"]); p.add_argument("--duration", type=float)
     p.add_argument("--title"); p.add_argument("--location"); p.add_argument("--music")
@@ -55,6 +60,13 @@ def main(argv=None) -> int:
     elif args.cmd == "transcribe":
         from .transcribe import transcribe
         transcribe(args.project, args.model, args.lang)
+    elif args.cmd == "gemini":
+        from . import gemini
+        model = args.model or gemini.MODEL
+        if args.gcmd == "shots":
+            print(gemini.shots(args.project, model, [x.strip() for x in args.skip.split(",") if x.strip()]))
+        else:
+            print(gemini.ref(args.source, args.name, model))
     elif args.cmd == "plan":
         from .plan import make_plan
         make_plan(args.project, args.style, args.mode, args.duration, args.title, args.location, args.music)

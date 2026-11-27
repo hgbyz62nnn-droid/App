@@ -104,17 +104,69 @@ def talking_segments(clip, words, style) -> list[dict]:
 
 
 # ------------------------------------------------------------------ travel mode
-def best_window(shot, length: float) -> tuple[float, float]:
+def best_window(shot, length: float, focus: float | None = None) -> tuple[float, float]:
     span = shot["end"] - shot["start"]
     if span <= length:
         return shot["start"], shot["end"]
     mid = (shot["start"] + shot["end"]) / 2  # stable middle avoids the start/stop wobble of handheld takes
+    if focus is not None:  # centre on Gemini's best moment, kept inside the shot
+        mid = min(max(focus, shot["start"] + length / 2), shot["end"] - length / 2)
     return round(mid - length / 2, 3), round(mid + length / 2, 3)
 
 
-def travel_segments(analysis, style, music, target: float) -> tuple[list[dict], list[str]]:
+GEMINI_BLOCKING = {"revealing_clothing", "alcohol_or_bar", "stranger_face_closeup", "residence_identifiable",
+                   "passport_ticket_or_screen", "rude_gesture_or_word"}
+
+
+def clean_range(start: float, end: float, bad: list[tuple[float, float]]) -> tuple[float, float] | None:
+    """Longest part of [start, end) that overlaps none of the bad intervals (0.2 s margin)."""
+    cuts = sorted((max(start, a - 0.2), min(end, b + 0.2)) for a, b in bad)
+    best, t = None, start
+    for a, b in cuts + [(end, end)]:
+        if a - t > 0 and (best is None or a - t > best[1] - best[0]):
+            best = (round(t, 3), round(a, 3))
+        t = max(t, b)
+    return best
+
+
+def apply_gemini(analysis, gem, notes) -> None:
+    """Blend Gemini's moment ratings into the local shot scores and drop shots it flagged for content rules.
+    licence_plate is not a drop: the shot stays and gets a note to blur the plate."""
+    from .gemini import moments_for
+    for c in analysis["clips"]:
+        for i, sh in enumerate(c["shots"]):
+            ms = moments_for(gem, c["id"], sh["start"], sh["end"])
+            if not ms:
+                sh["gemini"] = None
+                continue
+            best = max(ms, key=lambda m: m["score"])
+            sh["gemini"] = best
+            sh["focus"] = (best["start"] + best["end"]) / 2
+            sh["score"] = round(0.5 * sh["score"] + 0.5 * best["score"] * 10, 1)
+            flagged = [m for m in ms if set(m["issues"]) & GEMINI_BLOCKING]
+            if flagged and not sh["drop"]:
+                bad = ", ".join(sorted({x for m in flagged for x in m["issues"]} & GEMINI_BLOCKING))
+                clean = clean_range(sh["start"], sh["end"], [(m["start"], m["end"]) for m in flagged])
+                if clean and clean[1] - clean[0] >= 1.0:  # keep the clean part of the take
+                    notes.append(f"Gemini: قصّيت {c['id']}.{i} لـ [{clean[0]:.1f}–{clean[1]:.1f}s] عشان ({bad}) في الباقي. راجعها")
+                    sh["start"], sh["end"] = clean
+                    good = [m for m in ms if m not in flagged]
+                    sh["gemini"] = max(good, key=lambda m: m["score"]) if good else None
+                    sh["focus"] = None
+                else:
+                    sh["drop"] = True
+                    sh["flags"] = sh["flags"] + ["gemini"]
+                    sh["gemini_note"] = True
+                    notes.append(f"Gemini: استبعدت {c['id']}.{i} ({bad}): «{best['what'][:60]}». راجعها في الـ contact sheet")
+            if any("licence_plate" in m["issues"] for m in ms) and not sh["drop"]:
+                notes.append(f"Gemini: {c['id']}.{i} فيها نمرة عربية، لازم blur لو اتاخدت")
+
+
+def travel_segments(analysis, style, music, target: float, gem=None) -> tuple[list[dict], list[str]]:
     e = style["edit"]
     notes = []
+    if gem:
+        apply_gemini(analysis, gem, notes)
     beat = 60.0 / music["bpm"] if music else 0.5
     shot_len = min(e["max_shot"], max(e["min_shot"], beat * e["beats_per_shot"]))
     if music:  # snap to a whole number of beats so every cut lands on a beat
@@ -123,7 +175,8 @@ def travel_segments(analysis, style, music, target: float) -> tuple[list[dict], 
     for c in analysis["clips"]:
         for i, sh in enumerate(c["shots"]):
             if sh["drop"]:
-                notes.append(f"استبعدت {c['id']}.{i} ({', '.join(sh['flags'])}, score {sh['score']:.0f})")
+                if not sh.get("gemini_note"):  # Gemini drops already have their own note
+                    notes.append(f"استبعدت {c['id']}.{i} ({', '.join(sh['flags'])}, score {sh['score']:.0f})")
                 continue
             cands.append((c, i, sh))
     if not cands:
@@ -134,14 +187,18 @@ def travel_segments(analysis, style, music, target: float) -> tuple[list[dict], 
     need = max(1, math.ceil(target / max(0.3, shot_len - overlap)))
     per_clip = {}
     chosen = []
-    for c, i, sh in sorted(cands, key=lambda x: -x[2]["score"]):
-        if per_clip.get(c["id"], 0) >= max(2, math.ceil(need / max(1, len(analysis["clips"]))) + 1):
-            continue
-        chosen.append((c, i, sh)); per_clip[c["id"]] = per_clip.get(c["id"], 0) + 1
-        if len(chosen) >= need:
-            break
+    cap = max(2, math.ceil(need / max(1, len(analysis["clips"]))) + 1)
+    ranked = sorted(cands, key=lambda x: -x[2]["score"])
+    for relax in (False, True):  # second pass: if the per-clip cap left us short, fill from any clip
+        for c, i, sh in ranked:
+            if len(chosen) >= need:
+                break
+            if any(x[2] is sh for x in chosen) or (not relax and per_clip.get(c["id"], 0) >= cap):
+                continue
+            chosen.append((c, i, sh)); per_clip[c["id"]] = per_clip.get(c["id"], 0) + 1
     # story: strongest + most dynamic shot as the hook, the rest in shooting order
-    hook = max(chosen, key=lambda x: x[2]["score"] * (1 + 4 * x[2]["motion"]))
+    hook = max(chosen, key=lambda x: x[2]["score"] * (1 + 4 * x[2]["motion"])
+               * (1.5 if (x[2].get("gemini") or {}).get("hook") else 1.0))
     rest = sorted([x for x in chosen if x is not hook], key=lambda x: (x[0]["id"], x[2]["start"]))
     segs = []
     for n, (c, i, sh) in enumerate([hook] + rest):
@@ -150,9 +207,13 @@ def travel_segments(analysis, style, music, target: float) -> tuple[list[dict], 
         if e["speed_ramps"] and n % 3 == 2 and sh["end"] - sh["start"] >= length * 1.6:
             speed = {"from": 1.0, "to": 2.2}  # ramp into the next cut
         src_len = length * ((speed["from"] + speed["to"]) / 2 if isinstance(speed, dict) else 1.0)
-        s, t = best_window(sh, src_len)
+        s, t = best_window(sh, src_len, sh.get("focus"))
+        g = sh.get("gemini")
+        why = "hook (أقوى لقطة)" if n == 0 else f"score {sh['score']:.0f}"
+        if g:
+            why += f" · Gemini {g['score']}/10: {g['what'][:50]}"
         segs.append({"clip": c["id"], "start": s, "end": t, "speed": speed, "shot": f"{c['id']}.{i}",
-                     "score": sh["score"], "reason": "hook (أقوى لقطة)" if n == 0 else f"score {sh['score']:.0f}"})
+                     "score": sh["score"], "reason": why})
     return segs, notes
 
 
@@ -247,7 +308,10 @@ def make_plan(project: str, style_name: str, mode: str = "auto", duration: float
         for s in segments:
             s["speed"] = 1.0; s["reason"] = "كلام"
     else:
-        segments, n = travel_segments(analysis, style, music, duration or 18.0); notes += n
+        gem = read_json(wd / "gemini_shots.json")
+        if gem:
+            notes.append(f"🤖 ترتيب اللقطات اتساعد بـ Gemini ({gem['model']}). الحكم النهائي بعد المراجعة بعيني.")
+        segments, n = travel_segments(analysis, style, music, duration or 18.0, gem); notes += n
 
     trans = style["edit"]["transitions"]
     for k, seg in enumerate(segments):
@@ -265,6 +329,8 @@ def make_plan(project: str, style_name: str, mode: str = "auto", duration: float
                         if seg["start"] - 0.5 <= p["t"] <= seg["end"] + 0.5]
         seg["id"] = f"s{k + 1}"
     starts, total = layout(segments)
+    if mode == "travel" and total < (duration or 18.0) * 0.9:
+        notes.insert(0, f"⚠️ الريل طلع {total:.1f} ثانية بس بدل {duration or 18.0:.0f}: مفيش لقطات سليمة كفاية. ضيف كليبات أو قلّل المدة.")
     captions = build_captions(segments, starts, style["captions"]["words_per_line"])
     sfx, punches = effects(segments, starts, captions, style, mode)
 
