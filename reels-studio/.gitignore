@@ -1,0 +1,8 @@
+.venv/
+input/*
+output/*
+!input/.gitkeep
+!output/.gitkeep
+setup/install.log
+setup/verify.json
+docs/hardware.json

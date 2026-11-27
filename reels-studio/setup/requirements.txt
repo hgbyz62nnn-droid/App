@@ -1,0 +1,12 @@
+# Tested together on 2026-11-27. scenedetect pulls opencv-python and mediapipe pulls
+# opencv-contrib-python; both own the cv2 module. The installer removes opencv-python and keeps contrib.
+faster-whisper==1.2.1
+ctranslate2==4.9.1
+librosa==0.11.0
+soundfile==0.14.0
+scenedetect==0.7.3
+mediapipe==1.2.3
+opencv-contrib-python==5.1.0.95
+auto-editor==29.3.1
+yt-dlp
+numpy
