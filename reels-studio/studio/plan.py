@@ -128,7 +128,10 @@ def travel_segments(analysis, style, music, target: float) -> tuple[list[dict], 
             cands.append((c, i, sh))
     if not cands:
         raise SystemExit("Every shot was dropped as shaky/blurry/dark. Check contact_sheet.jpg or lower the bar.")
-    need = max(1, round(target / shot_len))
+    # transitions overlap neighbouring shots, so each shot adds less than shot_len to the total
+    tr = e.get("transitions", ["cut"])
+    overlap = e.get("transition_dur", 0.0) * sum(1 for t in tr if t != "cut") / max(1, len(tr))
+    need = max(1, math.ceil(target / max(0.3, shot_len - overlap)))
     per_clip = {}
     chosen = []
     for c, i, sh in sorted(cands, key=lambda x: -x[2]["score"]):
@@ -252,6 +255,8 @@ def make_plan(project: str, style_name: str, mode: str = "auto", duration: float
             seg["transition"] = "cut"
         elif mode == "talking":
             seg["transition"] = "cut" if seg["clip"] == segments[k - 1]["clip"] else trans[k % len(trans)]
+        elif seg["clip"] == segments[k - 1]["clip"]:
+            seg["transition"] = "cut"  # dissolving between two moments of the same take looks like a glitch
         else:
             seg["transition"] = trans[k % len(trans)]
         seg["trans_dur"] = style["edit"]["transition_dur"] if seg["transition"] != "cut" else 0.0

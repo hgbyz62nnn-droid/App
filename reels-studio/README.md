@@ -4,10 +4,10 @@
 
 | المرحلة | الحالة |
 |---|---|
-| Step 1: تسطيب الأدوات | `setup/install-windows.ps1` جاهز، ولازم يشتغل على جهازك |
-| Step 2: الـ skills | اتراجعوا كلهم، والتفاصيل في `docs/skills-vetting.md`. السكريبت: `setup/install-skills.ps1` |
-| Step 3: `nafe3-reels` | لسه |
-| Step 4: تجربة + دليل | لسه |
+| Step 1: تسطيب الأدوات | ✅ اشتغل على الجهاز يوم 2026-11-27. السجل في `docs/setup-log.md` |
+| Step 2: الـ skills | ✅ اتسطّبوا (من غير openchatcut). المراجعة في `docs/skills-vetting.md` |
+| Step 3: `nafe3-reels` | ✅ `skills/nafe3-reels/SKILL.md` + `studio/render.py` و `qc.py` و `doctor.py` |
+| Step 4: تجربة + دليل | ✅ ريلين تجربة عدّوا الـ QC. الدليل في `docs/GUIDE-ar.md` |
 
 ## التشغيل (PowerShell على جهازك)
 ```powershell

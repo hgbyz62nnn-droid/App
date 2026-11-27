@@ -30,10 +30,21 @@ Run "8 motion-graphics"      { npx -y skills add Barty-Bart/motion-graphics -g -
 Run "9 claude-reel"          {
     $dst = Join-Path $env:USERPROFILE ".claude\skills\reel"
     if (-not (Test-Path $dst)) { git clone --depth 1 https://github.com/Murtadha-Najem/claude-reel $dst }
-    & (Join-Path $Studio ".venv\Scripts\python.exe") -m pip install -q -r (Join-Path $dst "requirements.txt")
+    # Own venv: its requirements pull opencv-python-headless, which takes over the cv2 module of the studio venv
+    # (opencv-contrib, needed for saliency) and breaks `studio analyze`. Never install it into .venv.
+    $rv = Join-Path $dst ".venv"
+    if (-not (Test-Path (Join-Path $rv "Scripts\python.exe"))) { py -3.12 -m venv $rv }
+    & (Join-Path $rv "Scripts\python.exe") -m pip install -q -r (Join-Path $dst "requirements.txt")
 }
 Run "10 MakeMyClip editor"   { npx -y skills add MakeMyClip/editor -g -y -a claude-code }
 Run "11 kinetic-typography"  { npx -y skills add iart-ai/kinetic-typography-skills -g -y -a claude-code }
+Run "12 nafe3-reels (master)" {
+    # our own skill, kept in this repo: copied (not linked) so the studio folder can move without breaking it
+    $dst = Join-Path $env:USERPROFILE ".claude\skills\nafe3-reels"
+    New-Item -ItemType Directory -Force $dst | Out-Null
+    Copy-Item (Join-Path $Studio "skills\nafe3-reels\*") $dst -Recurse -Force
+    $global:LASTEXITCODE = [int](-not (Test-Path (Join-Path $dst "SKILL.md")))
+}
 
 Write-Host "`n--- installed plugins" -ForegroundColor Cyan
 claude plugin list

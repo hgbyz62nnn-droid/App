@@ -45,7 +45,10 @@ def transcribe(project: str, model: str = "large-v3", language: str | None = Non
             continue
         wav = wd / f"{clip['id']}.wav"
         ffmpeg(["-i", clip["path"], "-vn", "-ac", "1", "-ar", "16000", "-af", "highpass=f=80", wav])
-        segments, info = wm.transcribe(str(wav), language=language, word_timestamps=True, vad_filter=True,
+        # pass samples, not a path: faster-whisper's own decoder (PyAV) breaks on newer `av` releases
+        import soundfile as sf
+        samples, _ = sf.read(str(wav), dtype="float32")
+        segments, info = wm.transcribe(samples, language=language, word_timestamps=True, vad_filter=True,
                                        vad_parameters={"min_silence_duration_ms": 250}, initial_prompt=PROMPT,
                                        condition_on_previous_text=False, beam_size=5)
         words = []

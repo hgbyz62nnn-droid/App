@@ -10,3 +10,12 @@ assets/fonts/*.ttf
 assets/models/
 work/
 __pycache__/
+# licensed music: allowed in our videos, not to be redistributed in a public repo
+assets/music/*.mp3
+assets/music/*.wav
+assets/music/*.m4a
+assets/music/*.beats.json
+assets/sfx/generated/
+# raw install output (summarised in docs/setup-log.md)
+setup/run*.txt
+setup/skills_run*.txt

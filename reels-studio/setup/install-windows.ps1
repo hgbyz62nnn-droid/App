@@ -23,8 +23,9 @@ function Refresh-Path {
     $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
 }
 function Has($cmd) { [bool](Get-Command $cmd -ErrorAction SilentlyContinue) }
-function Winget-Install($id, $cmd) {
+function Winget-Install($id, $cmd, $path) {
     if ($cmd -and (Has $cmd)) { Write-Host "  - $id already installed"; return }
+    if ($path -and (Test-Path $path)) { Write-Host "  - $id already installed"; return }
     Write-Host "  - installing $id ..."
     winget install --id $id -e --silent --accept-package-agreements --accept-source-agreements --disable-interactivity | Out-Host
     Refresh-Path
@@ -57,9 +58,11 @@ Step "2. Apps"
 if (-not (Has "winget")) { throw "winget not found. Install 'App Installer' from the Microsoft Store, then re-run." }
 Winget-Install "Git.Git" "git"
 Winget-Install "OpenJS.NodeJS.LTS" "node"
-Winget-Install "Python.Python.3.12" $null      # checked below via the py launcher
+$py312 = $null; try { $py312 = (& py -3.12 -c "import sys; print(sys.executable)" 2>$null) } catch {}
+Winget-Install "Python.Python.3.12" $null $py312   # skipped when the py launcher already finds 3.12
 Winget-Install "Gyan.FFmpeg" "ffmpeg"          # full build (libass, x265, zimg, ...)
-Winget-Install "Google.Chrome" $null
+# Chrome: skipped when already installed (re-running the MSI asked for admin rights for nothing)
+Winget-Install "Google.Chrome" $null "C:\Program Files\Google\Chrome\Application\chrome.exe"
 Winget-Install "yt-dlp.yt-dlp" "yt-dlp"
 Winget-Install "Ollama.Ollama" "ollama"
 Refresh-Path
@@ -89,14 +92,19 @@ $fonts = @("cairo/Cairo[slnt,wght].ttf") +
 $assetFonts = Join-Path $Studio "assets\fonts"
 New-Item -ItemType Directory -Force $assetFonts | Out-Null
 foreach ($f in $fonts) {
-    $name = Split-Path $f -Leaf
+    # "Cairo[slnt,wght].ttf": PowerShell treats [..] as a wildcard in -OutFile/Test-Path/Copy-Item, so the
+    # local copy gets a plain name and every path call is literal.
+    $name = (Split-Path $f -Leaf) -replace '\[.*\]', '-Variable'
     $dst = Join-Path $fontDir $name
-    if (-not (Test-Path $dst)) {
-        Invoke-WebRequest -UseBasicParsing -Uri "$base/$([uri]::EscapeUriString($f))" -OutFile $dst
+    if (-not (Test-Path -LiteralPath $dst)) {
+        $url = "$base/" + ($f -replace '\[', '%5B' -replace '\]', '%5D' -replace ',', '%2C')
+        $tmp = Join-Path $env:TEMP $name
+        Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $tmp
+        Move-Item -LiteralPath $tmp -Destination $dst -Force
         New-ItemProperty -Path "HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts" `
             -Name ([IO.Path]::GetFileNameWithoutExtension($name) + " (TrueType)") -Value $dst -PropertyType String -Force | Out-Null
     }
-    Copy-Item $dst $assetFonts -Force    # renderers (ffmpeg/libass, HyperFrames) read them from here too
+    Copy-Item -LiteralPath $dst -Destination $assetFonts -Force    # renderers (ffmpeg/libass, HyperFrames) read them from here too
 }
 
 # ---------------------------------------------------------------- 5. models
