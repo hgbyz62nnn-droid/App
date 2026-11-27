@@ -1,0 +1,74 @@
+{
+  "label": "Viral Energetic",
+  "label_ar": "فايرال حماسي",
+  "description": "Fast cuts on every beat, big pop captions, punch-ins, whooshes. For hooks and trends.",
+  "edit": {
+    "talking_max_gap": 0.18,
+    "pad": 0.05,
+    "beats_per_shot": 1,
+    "min_shot": 0.5,
+    "max_shot": 1.8,
+    "hook_max": 1.5,
+    "punch_in_every": 6,
+    "punch_in_zoom": 1.15,
+    "speed_ramps": true,
+    "transitions": [
+      "cut",
+      "cut",
+      "zoomin",
+      "slideleft",
+      "cut",
+      "fadewhite"
+    ],
+    "transition_dur": 0.2
+  },
+  "grade": {
+    "contrast": 1.12,
+    "saturation": 1.3,
+    "gamma": 0.98,
+    "brightness": 0.01,
+    "warmth": 0.03,
+    "vignette": 0.25,
+    "grain": 0,
+    "sharpen": 0.7
+  },
+  "captions": {
+    "font": "Cairo",
+    "bold": true,
+    "size": 92,
+    "words_per_line": 2,
+    "color": "&H00FFFFFF",
+    "highlight": "&H0000E1FF",
+    "outline": 7,
+    "shadow": 3,
+    "y": 0.64,
+    "pop": 1.18,
+    "box": false
+  },
+  "titles": {
+    "font": "Cairo",
+    "size": 120,
+    "color": "&H00FFFFFF",
+    "accent": "&H0000E1FF"
+  },
+  "audio": {
+    "music_db": -14,
+    "duck_db": -10,
+    "sfx_db": -6,
+    "sfx": {
+      "cut": "whoosh",
+      "keyword": "pop",
+      "hook": "impact"
+    }
+  },
+  "music_mood": [
+    "energetic",
+    "upbeat",
+    "trap",
+    "phonk"
+  ],
+  "export": {
+    "bitrate": "20M"
+  },
+  "name": "viral-energetic"
+}

@@ -1,0 +1,75 @@
+{
+  "label": "Cinematic Travel",
+  "label_ar": "سينمائي سفر",
+  "description": "Wider shots held on downbeats, teal-orange film look, grain, smooth transitions, location titles.",
+  "edit": {
+    "talking_max_gap": 0.35,
+    "pad": 0.08,
+    "beats_per_shot": 4,
+    "min_shot": 1.4,
+    "max_shot": 4.0,
+    "hook_max": 2.0,
+    "punch_in_every": 0,
+    "punch_in_zoom": 1.06,
+    "speed_ramps": true,
+    "transitions": [
+      "dissolve",
+      "cut",
+      "smoothleft",
+      "cut",
+      "fadeblack"
+    ],
+    "transition_dur": 0.45
+  },
+  "grade": {
+    "contrast": 1.08,
+    "saturation": 1.12,
+    "gamma": 1.0,
+    "brightness": -0.01,
+    "warmth": 0.06,
+    "teal_orange": 0.5,
+    "vignette": 0.4,
+    "grain": 7,
+    "sharpen": 0.3
+  },
+  "captions": {
+    "font": "IBM Plex Sans Arabic",
+    "bold": true,
+    "size": 70,
+    "words_per_line": 4,
+    "color": "&H00F2F2F2",
+    "highlight": "&H0070C8FF",
+    "outline": 3,
+    "shadow": 2,
+    "y": 0.7,
+    "pop": 1.0,
+    "box": false
+  },
+  "titles": {
+    "font": "IBM Plex Sans Arabic",
+    "size": 104,
+    "color": "&H00FFFFFF",
+    "accent": "&H0070C8FF",
+    "letter_spacing": 6
+  },
+  "audio": {
+    "music_db": -15,
+    "duck_db": -9,
+    "sfx_db": -12,
+    "sfx": {
+      "cut": "whoosh_soft",
+      "keyword": null,
+      "hook": "riser"
+    }
+  },
+  "music_mood": [
+    "cinematic",
+    "epic",
+    "ambient",
+    "travel"
+  ],
+  "export": {
+    "bitrate": "20M"
+  },
+  "name": "cinematic-travel"
+}

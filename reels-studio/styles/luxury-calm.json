@@ -1,0 +1,73 @@
+{
+  "label": "Luxury Calm",
+  "label_ar": "فخامة وهدوء",
+  "description": "Slow elegant pacing, soft contrast, warm highlights, gold serif-like titles, gentle dissolves.",
+  "edit": {
+    "talking_max_gap": 0.45,
+    "pad": 0.1,
+    "beats_per_shot": 4,
+    "min_shot": 2.0,
+    "max_shot": 5.0,
+    "hook_max": 2.2,
+    "punch_in_every": 0,
+    "punch_in_zoom": 1.04,
+    "speed_ramps": false,
+    "transitions": [
+      "dissolve",
+      "fadeblack",
+      "dissolve"
+    ],
+    "transition_dur": 0.6
+  },
+  "grade": {
+    "contrast": 0.97,
+    "saturation": 0.92,
+    "gamma": 1.03,
+    "brightness": 0.01,
+    "warmth": 0.05,
+    "vignette": 0.3,
+    "grain": 3,
+    "sharpen": 0.2,
+    "lift_blacks": 0.03
+  },
+  "captions": {
+    "font": "Tajawal",
+    "bold": false,
+    "size": 66,
+    "words_per_line": 4,
+    "color": "&H00FFFFFF",
+    "highlight": "&H0060C8E8",
+    "outline": 2,
+    "shadow": 1,
+    "y": 0.7,
+    "pop": 1.0,
+    "box": false
+  },
+  "titles": {
+    "font": "Tajawal",
+    "size": 96,
+    "color": "&H0060C8E8",
+    "accent": "&H00FFFFFF",
+    "letter_spacing": 10
+  },
+  "audio": {
+    "music_db": -17,
+    "duck_db": -10,
+    "sfx_db": -16,
+    "sfx": {
+      "cut": null,
+      "keyword": null,
+      "hook": "shimmer"
+    }
+  },
+  "music_mood": [
+    "piano",
+    "ambient",
+    "luxury",
+    "calm"
+  ],
+  "export": {
+    "bitrate": "20M"
+  },
+  "name": "luxury-calm"
+}

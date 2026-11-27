@@ -6,3 +6,7 @@ output/*
 setup/install.log
 setup/verify.json
 docs/hardware.json
+assets/fonts/*.ttf
+assets/models/
+work/
+__pycache__/

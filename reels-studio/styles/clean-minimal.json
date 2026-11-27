@@ -1,0 +1,70 @@
+{
+  "label": "Clean Minimal",
+  "label_ar": "نضيف وبسيط",
+  "description": "Natural color, clean cuts, small modern captions on a soft box, no gimmicks.",
+  "edit": {
+    "talking_max_gap": 0.28,
+    "pad": 0.07,
+    "beats_per_shot": 2,
+    "min_shot": 1.0,
+    "max_shot": 3.0,
+    "hook_max": 2.0,
+    "punch_in_every": 14,
+    "punch_in_zoom": 1.06,
+    "speed_ramps": false,
+    "transitions": [
+      "cut"
+    ],
+    "transition_dur": 0.0
+  },
+  "grade": {
+    "contrast": 1.04,
+    "saturation": 1.05,
+    "gamma": 1.02,
+    "brightness": 0.015,
+    "warmth": 0.0,
+    "vignette": 0.0,
+    "grain": 0,
+    "sharpen": 0.4
+  },
+  "captions": {
+    "font": "IBM Plex Sans Arabic",
+    "bold": false,
+    "size": 64,
+    "words_per_line": 4,
+    "color": "&H00202020",
+    "highlight": "&H00D07A2E",
+    "outline": 0,
+    "shadow": 0,
+    "y": 0.72,
+    "pop": 1.0,
+    "box": true,
+    "box_color": "&H18FFFFFF"
+  },
+  "titles": {
+    "font": "IBM Plex Sans Arabic",
+    "size": 84,
+    "color": "&H00FFFFFF",
+    "accent": "&H00D07A2E"
+  },
+  "audio": {
+    "music_db": -18,
+    "duck_db": -12,
+    "sfx_db": -16,
+    "sfx": {
+      "cut": null,
+      "keyword": null,
+      "hook": null
+    }
+  },
+  "music_mood": [
+    "lofi",
+    "chill",
+    "acoustic",
+    "minimal"
+  ],
+  "export": {
+    "bitrate": "18M"
+  },
+  "name": "clean-minimal"
+}
