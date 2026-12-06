@@ -18,7 +18,7 @@ FOOTAGE
 
 STEP 0 – SET UP THE TOOLKIT (install whatever is missing)
 
-* ffmpeg (with vidstab), yt-dlp, Python: openai-whisper (large model), PySceneDetect, librosa, mediapipe, opencv-python.
+* ffmpeg (with vidstab), yt-dlp, Python: faster-whisper large-v3 (see HARDWARE RULES; was: openai-whisper large), PySceneDetect, librosa, mediapipe, opencv-python.
 * Node + Remotion for animated captions, zooms, speed ramps and transitions.
 * Download a free, copyright-safe library into C:\reels-studio\assets: whoosh/riser/impact/click sound effects (Pixabay), cinematic LUTs (.cube), and TikTok-style fonts (Arabic + English, e.g. Montserrat, Cairo, Bebas Neue from Google Fonts).
 * Gemini API: I will put my key in C:\reels-studio.env as GEMINI_API_KEY. Use Gemini (video understanding) as the "eyes" that watch full drafts with motion and sound.
@@ -47,7 +47,7 @@ STEP 4 – CUT PLAN (then STOP)
 
 STEP 5 – EDIT TO PRO LEVEL
 
-* 1080x1920, 30 or 60fps, crop with smart reframing (MediaPipe, never stretch), stabilize shaky clips.
+* 1080x1920, 30fps (see HARDWARE RULES), crop with smart reframing (MediaPipe, never stretch), stabilize shaky clips.
 * Hook in the first 1–2 seconds: the most stunning shot + bold text.
 * Cut on the beat (librosa beat detection). Shots mostly 0.5–2s; no shot longer than 3s unless it is breathtaking.
 * Speed ramps, punch-in zooms, whip/zoom/match-cut transitions, light motion blur, whoosh SFX synced to every transition.
@@ -67,6 +67,13 @@ RULES
 * Ask me only at the STOP points. Everything else, decide yourself and keep going.
 * Never use copyrighted footage from references. Never use songs with bad words.
 * Keep all files organized in C:\reels-studio.
+
+HARDWARE RULES (owner, added later; these override anything above)
+
+* My laptop is weak (i7-6600U, 2 cores/4 threads, no NVIDIA GPU). Use **faster-whisper large-v3** (CPU, int8) everywhere, including music lyric checks. Never use openai-whisper.
+* Always export at **30fps**, never 60.
+* Keep renders efficient: work at low resolution until the final render, render each shot once and reuse it, and do the final full-quality render only once, after the review loop passes.
+* Delete the downloaded reference videos after STYLE.md is done. Never upload them anywhere.
 
 ---
 
