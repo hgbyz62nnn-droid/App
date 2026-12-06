@@ -19,3 +19,8 @@ assets/sfx/generated/
 # raw install output (summarised in docs/setup-log.md)
 setup/run*.txt
 setup/skills_run*.txt
+.env
+references/*
+!references/.gitkeep
+raw/
+final/
